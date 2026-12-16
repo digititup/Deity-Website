@@ -1,0 +1,10 @@
+{
+  "name": "deity-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "serve": "node src/serve.mjs",
+    "zip": "node src/build.mjs && rm -f deity-cpanel-upload.zip && cd public && zip -qr ../deity-cpanel-upload.zip . -x \".DS_Store\""
+  }
+}
