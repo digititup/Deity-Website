@@ -38,7 +38,7 @@ if (!hasWebGL()) { document.body.classList.add('no-webgl'); done(); addEventList
 else { try { await main(); } catch (e) { console.error(e); done(); addEventListener('scroll', () => overlays(measure()), { passive: true }); } }
 
 async function main() {
-  const S = createStage(stageEl, { bloom: .85, embers: isMobile ? 70 : 150, glowK: .9 });
+  const S = createStage(stageEl, { bloom: .55, embers: isMobile ? false : 50, glowK: .9 });
   const { scene, camera } = S;
   camera.far = 12000; camera.updateProjectionMatrix();
   let loaded = 0;
@@ -63,10 +63,10 @@ async function main() {
   shock.position.set(0, 0, -150); scene.add(shock);
 
   /* ───────── field of tempered-glass sheets ───────── */
-  const NS = isMobile ? 26 : 56;
+  const NS = isMobile ? 10 : 20;
   const sheetGeo = new THREE.ExtrudeGeometry(M.roundRect(52, 106, 7), { depth: .8, bevelEnabled: true, bevelThickness: .3, bevelSize: .3, bevelSegments: 2, curveSegments: 10 });
   sheetGeo.center();
-  const sheetMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: .1, roughness: .04, transparent: true, opacity: .2, clearcoat: 1, envMapIntensity: 2.4, side: THREE.DoubleSide, depthWrite: false });
+  const sheetMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: .1, roughness: .04, transparent: true, opacity: .1, clearcoat: .4, envMapIntensity: .7, side: THREE.DoubleSide, depthWrite: false });
   const sheets = new THREE.InstancedMesh(sheetGeo, sheetMat, NS); scene.add(sheets);
   const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
   const SD = Array.from({ length: NS }, (_, i) => {
@@ -76,20 +76,20 @@ async function main() {
   const dm = new THREE.Object3D();
 
   /* ───────── light streaks (stretch with flight speed) ───────── */
-  const NL = isMobile ? 220 : 480;
+  const NL = isMobile ? 50 : 110;
   const lpos = new Float32Array(NL * 6), lcol = new Float32Array(NL * 6);
   const LD = Array.from({ length: NL }, () => { const a = rnd() * Math.PI * 2, r = 140 + rnd() * 900; return { x: Math.cos(a) * r * 1.4, y: Math.sin(a) * r * .9, z: rnd() * 3600, b: .35 + rnd() * .65 }; });
   for (let i = 0; i < NL; i++) { const b = LD[i].b; lcol.set([1 * b, .78 * b, .3 * b, 0, 0, 0], i * 6); }
   const lgeo = new THREE.BufferGeometry();
   lgeo.setAttribute('position', new THREE.BufferAttribute(lpos, 3)); lgeo.setAttribute('color', new THREE.BufferAttribute(lcol, 3));
   const lines = new THREE.LineSegments(lgeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-  lines.frustumCulled = false; scene.add(lines);
+  lines.frustumCulled = false; if (!isMobile) scene.add(lines);
 
   /* ───────── flight plan (s = screens of scroll: hero 0–1, flight 1–END) ───────── */
   const ST = [[70, -20, -1500], [-70, 30, -3000], [50, -10, -4500]];
   const FZ = -6000, FIN = [[-150, 0, FZ], [0, 6, FZ + 40], [150, 0, FZ]];
   const HERO = [[-128, 6, -40], [0, 22, 40], [132, 4, -30]];
-  const HERO_M = [[-80, 40, -120], [0, -4, 40], [80, 40, -110]];
+  const HERO_M = [[-74, 14, -60], [0, 0, 40], [74, 14, -50]];
   const buildPaths = () => { const H = mob() ? HERO_M : HERO; return [
     track([[0, H[0]], [1.25, ST[0]], [4.4, ST[0]], [4.82, FIN[0]]]),
     track([[0, H[1]], [2.4, ST[1]], [4.4, ST[1]], [4.86, FIN[1]]]),
@@ -104,7 +104,7 @@ async function main() {
   const bank = track([[0, 0], [.7, .05], [1.25, 0], [1.8, 0], [2.1, -.07], [2.4, 0], [3.2, .06], [3.55, 0], [4.5, -.04], [4.85, 0]]);
   const fxT = track([[.35, .5], [.9, .66], [4.5, .66], [4.8, .5]]), fyT = track([[0, .4], [.35, .4], [.9, .5], [4.5, .5], [4.8, .4]]);
   const glowY = track([[0, -10], [.6, 0]]); // keep the glow core hidden behind the centre pack: an exposed core blooms over the packs
-  const fyM = track([[0, .34], [.35, .34], [.9, .34], [4.5, .34], [4.8, .38]]);
+  const fyM = track([[0, .37], [.35, .37], [.9, .34], [4.5, .34], [4.8, .38]]);
 
   let mx = 0, my = 0, tmx = 0, tmy = 0;
   if (!reduced) addEventListener('pointermove', e => { tmx = e.clientX / innerWidth * 2 - 1; tmy = e.clientY / innerHeight * 2 - 1; }, { passive: true });
@@ -140,7 +140,9 @@ async function main() {
     // camera
     const [tx, ty, tz, w, h] = cam(sv);
     const fx = mob() ? .5 : fxT(sv), fy = mob() ? fyM(sv) : fyT(sv);
-    const D = S.fit((mob() ? w * .85 : w) / (2 * Math.min(fx, 1 - fx)), h / (2 * Math.min(fy, 1 - fy)));
+    // phones: frame the hero tighter so the three packs fill the screen, then ease back out for the flight
+    const hz = clamp(sv / .5), wM = w * (.56 + .29 * hz), hM = h * (.7 + .3 * hz);
+    const D = S.fit((mob() ? wM : w) / (2 * Math.min(fx, 1 - fx)), (mob() ? hM : h) / (2 * Math.min(fy, 1 - fy)));
     const Hv = 2 * D * tn(), Wv = Hv * camera.aspect;
     const cx = tx - (fx - .5) * Wv, cy = ty - (.5 - fy) * Hv, cz = tz + D + (1 - land) * 380;
     camera.position.set(cx + mx * 16, cy - my * 10, cz);
@@ -148,7 +150,7 @@ async function main() {
     camera.rotateZ(bank(sv) + (1 - land) * .08);
     if (lastCZ !== null && dt > 0) speed += (Math.abs(cz - lastCZ) / dt / 60 - speed) * .2;
     lastCZ = cz;
-    camera.fov = 30 + Math.min(12, speed * .3) + (1 - land) * 18; camera.updateProjectionMatrix();
+    camera.fov = 30 + Math.min(4, speed * .1) + (1 - land) * 18; camera.updateProjectionMatrix();
 
     // wordmark behind the hero
     const wo = clamp(1 - sv / .5) * easeOut((it - 1.1) / 1.4);
@@ -163,7 +165,7 @@ async function main() {
     for (let i = 0; i < NS; i++) {
       const d = SD[i];
       dm.position.copy(d.p); dm.position.y += Math.sin(t * .4 + i) * 10;
-      dm.rotation.set(d.r.x + t * d.w.x, d.r.y + t * d.w.y, d.r.z + t * d.w.z);
+      dm.rotation.set(d.r.x + t * d.w.x * .25, d.r.y + t * d.w.y * .25, d.r.z + t * d.w.z * .25);
       dm.scale.setScalar(d.s * grow * easeOut((it - .3 - (i % 12) * .04) / 1.2));
       dm.updateMatrix(); sheets.setMatrixAt(i, dm.matrix);
     }
@@ -179,11 +181,11 @@ async function main() {
       lpos[i * 6 + 2] = wz; lpos[i * 6 + 5] = wz - len;
     }
     lgeo.attributes.position.needsUpdate = true;
-    lines.material.opacity = (.45 + Math.min(.55, speed * .03)) * land;
+    lines.material.opacity = Math.min(.35, speed * .012) * land; // streaks only while flying
 
     if (S.emberPts) S.emberPts.position.set(cx, cy, cz - 900);
     if (S.glowMesh) { v3.set(tx, ty - glowY(sv), tz).applyMatrix4(camera.matrixWorldInverse); const k = 3000 / -v3.z; S.glowMesh.position.set(v3.x * k, v3.y * k, -3000); }
-    S.bloomPass.strength = .8 + Math.min(.4, speed * .015) + (sk > 0 && sk < 1 ? (1 - sk) * .9 : 0);
+    S.bloomPass.strength = .55 + (sk > 0 && sk < 1 ? (1 - sk) * .4 : 0);
   }
 
   let active = true;
@@ -191,7 +193,7 @@ async function main() {
   [hero, flight].forEach(el => io.observe(el));
   function loop() {
     requestAnimationFrame(loop);
-    s = measure(); sm += (s - sm) * (Math.abs(s - sm) > 3 ? 1 : .085);
+    s = measure(); sm += (s - sm) * (Math.abs(s - sm) > 3 ? 1 : .16);
     if (!active || document.hidden) { overlays(sm); return; }
     S.render(frame);
   }

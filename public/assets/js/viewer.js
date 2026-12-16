@@ -16,7 +16,7 @@ else if (el) el.querySelector('.viewer-load').textContent = '';
 
 async function init() {
   const product = el.dataset.product, builders = BUILD[product];
-  const S = createStage(el, { bloom: .55, embers: isMobile ? 40 : 70, glow: false, transparent: true });
+  const S = createStage(el, { bloom: .55, embers: isMobile ? false : 28, glow: false, transparent: true });
   const { scene, camera, renderer } = S;
   const controls = new OrbitControls(camera, renderer.domElement);
   Object.assign(controls, { enableDamping: true, dampingFactor: .06, enablePan: false, enableZoom: false, autoRotate: false, rotateSpeed: .7 });
@@ -36,7 +36,7 @@ async function init() {
   function frameFor(obj) {
     const s = obj.userData.size;
     const flat = obj.userData.flat;
-    const k = innerWidth <= 900 ? 1.75 : 1.22; // leave room for the copy under the product
+    const k = innerWidth <= 700 ? 1.5 : innerWidth <= 900 ? 1.75 : 1.22; // leave room for the copy under the product
     return S.fit(s.x * (flat ? 1.3 : 1.7) * k, s.y * (flat ? 1.9 : 1.75) * k);
   }
   async function show(view) {
@@ -53,7 +53,7 @@ async function init() {
     const dir = camera.position.clone().sub(controls.target).normalize();
     if (!isFinite(dir.x) || dir.lengthSq() < .5) dir.set(.35, .12, 1).normalize();
     // aim below the product so it sits in the upper part of the screen, clear of the copy
-    controls.target.set(0, -obj.userData.size.y * (innerWidth <= 900 ? .78 : .14), 0);
+    controls.target.set(0, -obj.userData.size.y * (innerWidth <= 700 ? .62 : innerWidth <= 900 ? .78 : .14), 0);
     camera.position.copy(controls.target).add(dir.multiplyScalar(fitD));
     camera.near = fitD / 50; camera.far = Math.max(fitD * 20, 5000); camera.updateProjectionMatrix();
     if (S.emberPts) { S.emberPts.scale.setScalar(fitD / 900); S.emberPts.material.uniforms.uPx.value = renderer.getPixelRatio() * fitD / 900; }

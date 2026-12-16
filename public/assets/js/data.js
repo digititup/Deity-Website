@@ -21,7 +21,7 @@ export const PRODUCTS = {
     page: 'hd-plus.html',
     name: 'Premium HD+',
     full: 'Premium HD+ Tempered Glass',
-    np: ['बलियो पनि,', 'सफा पनि।'], // hero title (Nepali, Aakriti): "Strong, and clear too."
+    hero: ['Strong,', 'and clear too.'], // hero title, two lines
     blurb: 'A crystal-clear screen protector with a 9H hardened surface and dual AR + AF coatings, packed in Deity’s signature matte black hanging tin.',
     pack: 'assets/tex/tin_top.webp',
     price: null, // e.g. 'Rs 1,200'. null = "price on WhatsApp"
@@ -48,7 +48,7 @@ export const PRODUCTS = {
     page: 'privacy.html',
     name: 'Premium Privacy',
     full: 'Premium Privacy Tempered Glass',
-    np: ['तपाईंको स्क्रिन,', 'तपाईंलाई मात्र।'], // "Your screen, for you only."
+    hero: ['Your screen,', 'for you only.'],
     blurb: 'All the toughness of Deity glass with an anti-peeping filter: clear to you, dark to anyone beside you. Packed in the matte black Premium Privacy tin.',
     pack: 'assets/tex/ptin_front.webp',
     price: null,
@@ -77,7 +77,7 @@ export const PRODUCTS = {
     page: 'lens-shield.html',
     name: 'Lens Shield',
     full: 'Lens Shield Camera Protector',
-    np: ['क्यामेरा सुरक्षित,', 'फोटो उस्तै सफा।'], // "Camera protected, photos just as clear."
+    hero: ['Camera protected,', 'photos just as clear.'],
     blurb: 'Individual camera lens rings in real tempered glass. They guard every lens from scratches and knocks without touching photo quality.',
     pack: 'assets/tex/lb_front.webp',
     price: null,
@@ -104,28 +104,35 @@ export const PRODUCTS = {
 };
 
 // ── Phone models ─────────────────────────────────────────────────────────────
-// PLACEHOLDER LIST: the catalogue says "[FULL MODEL LIST]". Replace with the
-// real list. `in` = which products are stocked for that model.
-// Status per product: 'in' (in stock) · 'low' (few left) · 'soon' (coming soon)
+// Deity is made for HIGH-END models of top brands only (flagships and foldables).
+// For foldables the glass is for the cover (outer) screen.
+// PLACEHOLDER LIST: replace with the real list. Status per product:
+// 'in' (in stock) · 'low' (few left) · 'soon' (coming soon)
 const ALL = { 'hd-plus': 'in', privacy: 'in', 'lens-shield': 'in' };
 const GLASS = { 'hd-plus': 'in', privacy: 'in' };
 export const MODELS = [
-  ['Apple', 'iPhone 18 Pro Max', ALL], ['Apple', 'iPhone 18 Pro', ALL],
-  ['Apple', 'iPhone 17 Pro Max', ALL], ['Apple', 'iPhone 17 Pro', ALL], ['Apple', 'iPhone 17', ALL], ['Apple', 'iPhone Air', ALL],
-  ['Apple', 'iPhone 16 Pro Max', ALL], ['Apple', 'iPhone 16 Pro', ALL], ['Apple', 'iPhone 16 Plus', ALL], ['Apple', 'iPhone 16', ALL], ['Apple', 'iPhone 16e', GLASS],
-  ['Apple', 'iPhone 15 Pro Max', ALL], ['Apple', 'iPhone 15 Pro', ALL], ['Apple', 'iPhone 15 Plus', ALL], ['Apple', 'iPhone 15', ALL],
-  ['Apple', 'iPhone 14 Pro Max', ALL], ['Apple', 'iPhone 14 Pro', ALL], ['Apple', 'iPhone 14 Plus', GLASS], ['Apple', 'iPhone 14', GLASS],
-  ['Apple', 'iPhone 13 Pro Max', ALL], ['Apple', 'iPhone 13 Pro', ALL], ['Apple', 'iPhone 13', GLASS],
-  ['Apple', 'iPhone 12 Pro Max', GLASS], ['Apple', 'iPhone 12 / 12 Pro', GLASS], ['Apple', 'iPhone 11', GLASS],
-  ['Samsung', 'Galaxy S26 Ultra', ALL], ['Samsung', 'Galaxy S26+', GLASS], ['Samsung', 'Galaxy S26', GLASS],
-  ['Samsung', 'Galaxy S25 Ultra', ALL], ['Samsung', 'Galaxy S25+', GLASS], ['Samsung', 'Galaxy S25', GLASS], ['Samsung', 'Galaxy S25 FE', GLASS],
-  ['Samsung', 'Galaxy S24 Ultra', ALL], ['Samsung', 'Galaxy S24 FE', GLASS],
-  ['Samsung', 'Galaxy A56', GLASS], ['Samsung', 'Galaxy A36', GLASS], ['Samsung', 'Galaxy A26', GLASS], ['Samsung', 'Galaxy A16', GLASS],
-  ['Xiaomi', 'Redmi Note 14 Pro+', GLASS], ['Xiaomi', 'Redmi Note 14 Pro', GLASS], ['Xiaomi', 'Redmi Note 14', GLASS], ['Xiaomi', 'Redmi Note 13 Pro', GLASS],
-  ['Vivo', 'Vivo V50', GLASS], ['Vivo', 'Vivo V40', GLASS], ['Vivo', 'Vivo Y29', GLASS],
-  ['OPPO', 'OPPO Reno 14', GLASS], ['OPPO', 'OPPO Reno 13', GLASS],
-  ['Realme', 'Realme 14 Pro+', GLASS], ['OnePlus', 'OnePlus 13', GLASS], ['OnePlus', 'OnePlus 13R', GLASS],
-  ['Google', 'Pixel 10 Pro', GLASS], ['Google', 'Pixel 10', GLASS],
+  ['Apple', 'iPhone Duo', ALL], ['Apple', 'iPhone 18 Pro Max', ALL], ['Apple', 'iPhone 18 Pro', ALL],
+  ['Apple', 'iPhone 17 Pro Max', ALL], ['Apple', 'iPhone 17 Pro', ALL], ['Apple', 'iPhone Air', ALL], ['Apple', 'iPhone 17', ALL],
+  ['Apple', 'iPhone 16 Pro Max', ALL], ['Apple', 'iPhone 16 Pro', ALL], ['Apple', 'iPhone 16 Plus', ALL], ['Apple', 'iPhone 16', ALL],
+  ['Apple', 'iPhone 15 Pro Max', ALL], ['Apple', 'iPhone 15 Pro', ALL],
+  ['Apple', 'iPhone 14 Pro Max', ALL], ['Apple', 'iPhone 14 Pro', ALL],
+  ['Apple', 'iPhone 13 Pro Max', ALL], ['Apple', 'iPhone 13 Pro', ALL],
+  ['Samsung', 'Galaxy S26 Ultra', ALL], ['Samsung', 'Galaxy S26+', ALL], ['Samsung', 'Galaxy S26', ALL],
+  ['Samsung', 'Galaxy S25 Ultra', ALL], ['Samsung', 'Galaxy S25 Edge', ALL], ['Samsung', 'Galaxy S25+', ALL], ['Samsung', 'Galaxy S25', ALL],
+  ['Samsung', 'Galaxy S24 Ultra', ALL], ['Samsung', 'Galaxy S24+', GLASS], ['Samsung', 'Galaxy S23 Ultra', ALL],
+  ['Samsung', 'Galaxy Z Fold8', ALL], ['Samsung', 'Galaxy Z Flip8', ALL],
+  ['Samsung', 'Galaxy Z Fold7', ALL], ['Samsung', 'Galaxy Z Flip7', ALL],
+  ['Samsung', 'Galaxy Z Fold6', GLASS], ['Samsung', 'Galaxy Z Flip6', GLASS],
+  ['Samsung', 'Galaxy Z Fold5', GLASS], ['Samsung', 'Galaxy Z Flip5', GLASS],
+  ['Google', 'Pixel 10 Pro Fold', GLASS], ['Google', 'Pixel 10 Pro XL', GLASS], ['Google', 'Pixel 10 Pro', GLASS],
+  ['Google', 'Pixel 9 Pro Fold', GLASS], ['Google', 'Pixel 9 Pro XL', GLASS], ['Google', 'Pixel 9 Pro', GLASS],
+  ['OnePlus', 'OnePlus 15', GLASS], ['OnePlus', 'OnePlus 13', GLASS], ['OnePlus', 'OnePlus 12', GLASS], ['OnePlus', 'OnePlus Open', GLASS],
+  ['Xiaomi', 'Xiaomi 17 Ultra', GLASS], ['Xiaomi', 'Xiaomi 15 Ultra', GLASS], ['Xiaomi', 'Xiaomi 14 Ultra', GLASS],
+  ['Vivo', 'Vivo X300 Pro', GLASS], ['Vivo', 'Vivo X200 Pro', GLASS], ['Vivo', 'Vivo X Fold5', GLASS],
+  ['OPPO', 'OPPO Find X9 Pro', GLASS], ['OPPO', 'OPPO Find X8 Pro', GLASS], ['OPPO', 'OPPO Find N5', GLASS],
+  ['Honor', 'Honor Magic V5', GLASS], ['Honor', 'Honor Magic V3', GLASS], ['Honor', 'Honor Magic7 Pro', GLASS],
+  ['Huawei', 'Huawei Mate X6', GLASS], ['Huawei', 'Huawei Pura 70 Ultra', GLASS],
+  ['Motorola', 'Razr 60 Ultra', GLASS], ['Nothing', 'Nothing Phone (3)', GLASS],
 ].map(([brand, model, stock]) => ({ brand, model, stock }));
 
 // ── Where to buy ─────────────────────────────────────────────────────────────

@@ -27,3 +27,9 @@ function render() {
 tabs.forEach(t => t.addEventListener('click', () => { product = t.dataset.p; history.replaceState(null, '', `?product=${product}`); render(); }));
 q.addEventListener('input', render);
 render();
+
+// phone photos: tap to search that model
+document.querySelectorAll('.ph').forEach(b => b.addEventListener('click', () => {
+  q.value = b.dataset.q; render();
+  grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}));

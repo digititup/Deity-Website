@@ -1,10 +1,10 @@
 # Deity website
 
 Dark, gold-lit product site for Deity tempered glass and Lens Shield.
-- **Home:** the three packs burst in for the hero, then the camera flies through a field of glass shards and light streaks to each product, ending with all three lined up under “DEITY छ, डर छैन।”.
+- **Home:** the three packs burst in for the hero, then the camera flies through a field of glass shards and light streaks to each product, ending with all three lined up under “Born in Fire, Built to Last.”.
 - **Product pages:** a drag-to-rotate 3D hero, then a pinned scroll story that **unboxes** that product and **installs** it on a 3D phone, step by step (wipe → dry → dust → peel → lay → press → peel; Lens Shield: drawer → tray → clean → lift → press). The Privacy page ends by tilting the phone so the screen goes dark.
 - **Ordering is WhatsApp only.** Every “Order on WhatsApp” button opens a chat with +977 970-9119677 with the product (and model, where known) already typed.
-- **Hero titles are Nepali**, set in Aakriti. The only slogans on the site: “Born in fire, built to last.” and “Deity cha, dar chaina.”
+- All text is English. The only slogan on the site: “Born in fire, built to last.”
 
 Plain HTML/CSS/JS + Three.js (bundled locally). No database, no PHP, no build step needed on the server.
 

@@ -14,7 +14,7 @@ export function hasWebGL() {
 
 export function createStage(container, { fov = 30, bloom = 0.85, embers = true, glow = true, glowK = 1, transparent = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, powerPreference: 'high-performance', alpha: transparent });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.5 : 1.75));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.75 : 2));
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.1;
   renderer.setClearColor(0x040404, transparent ? 0 : 1);
@@ -70,12 +70,12 @@ export function createStage(container, { fov = 30, bloom = 0.85, embers = true, 
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
       uniforms: { uTime: { value: 0 }, uPx: { value: renderer.getPixelRatio() }, uBoost: { value: 1 } },
       vertexShader: `attribute float aSeed; uniform float uTime, uPx; varying float vA;
-        void main(){ vec3 p = position; float sp = 8. + aSeed * 26.;
+        void main(){ vec3 p = position; float sp = 4. + aSeed * 9.;
           p.y = mod(p.y + 400. + uTime * sp, 800.) - 400.;
-          p.x += sin(uTime * (.3 + aSeed) + aSeed * 40.) * 18.; p.z += cos(uTime * .4 + aSeed * 20.) * 12.;
+          p.x += sin(uTime * (.12 + aSeed * .2) + aSeed * 40.) * 14.;
           vec4 mv = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * mv;
-          gl_PointSize = (1. + aSeed * 2.2) * uPx * (900. / -mv.z);
-          float edge = smoothstep(400., 250., abs(p.y)); vA = edge * (.45 + .55 * sin(uTime * (1.5 + aSeed * 3.) + aSeed * 30.) * .5 + .5); }`,
+          gl_PointSize = max(2.2 * uPx, (1.8 + aSeed * 2.) * uPx * (900. / -mv.z));
+          float edge = smoothstep(400., 250., abs(p.y)); vA = edge * (.25 + aSeed * .35); }`,
       fragmentShader: `uniform float uBoost; varying float vA;
         void main(){ float d = length(gl_PointCoord - .5); float a = smoothstep(.5, 0., d); a *= a;
           gl_FragColor = vec4(vec3(1., .72, .18) * 1.6 * uBoost, a * vA * .7); }`,
@@ -83,10 +83,11 @@ export function createStage(container, { fov = 30, bloom = 0.85, embers = true, 
     emberPts = new THREE.Points(geo, mat); emberPts.frustumCulled = false; scene.add(emberPts);
   }
 
-  const composer = new EffectComposer(renderer);
+  // multisampled target: without it the post-processing chain is not anti-aliased and thin edges shimmer while moving
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { samples: isMobile ? 4 : 4, type: THREE.HalfFloatType }));
   composer.addPass(new RenderPass(scene, camera));
   // bloom writes opaque alpha, so a transparent stage (product pages) goes without it
-  const bloomPass = new UnrealBloomPass(new THREE.Vector2(256, 256), bloom, .55, .78);
+  const bloomPass = new UnrealBloomPass(new THREE.Vector2(256, 256), isMobile ? bloom * .6 : bloom, .32, .86);
   if (!transparent) composer.addPass(bloomPass);
   composer.addPass(new OutputPass());
 

@@ -4,7 +4,6 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PRODUCTS, MODELS, CONTACT, waLink, orderText } from '../public/assets/js/data.js';
 import { SYMBOLS, icon, wordmark, lockup, writeBrandFiles } from './brand.mjs';
-import { np } from './preeti.mjs';
 
 const OUT = fileURLToPath(new URL('../public/', import.meta.url));
 const V = Date.now().toString(36); // cache-buster for css/js
@@ -15,12 +14,12 @@ const btn = (href, text, cls = '', attrs = '') => `<a class="btn ${cls}" href="$
 const ext = ' target="_blank" rel="noopener"';
 const waBtn = (text, label = 'Order on WhatsApp', cls = '') => `<a class="btn btn-wa ${cls}" href="${waLink(text)}"${ext}><b>${WA}</b><span>${label}</span></a>`;
 const orderBtn = (slug = '', cls = '') => waBtn(slug ? orderText(PRODUCTS[slug].full) : undefined, 'Order on WhatsApp', cls);
-// DEITY in the logo face + Nepali "chha, dar chaina" (the closing line)
-const ctaLine = cls => `<h2 class="cta-line ${cls || ''}" aria-label="Deity cha, dar chaina.">${wordmark('cta-wm')}<span class="np">${np('छ, डर छैन।')}</span></h2>`;
+// the closing line
+const ctaLine = cls => `<h2 class="cta-line ${cls || ''}"><span class="en">Born in Fire,<br><em>Built to Last.</em></span></h2>`;
 const pad = n => String(n).padStart(2, '0');
 
 const NAV = [['hd-plus.html', 'HD+'], ['privacy.html', 'Privacy'], ['lens-shield.html', 'Lens Shield'], ['availability.html', 'Availability'], ['locations.html', 'Locations']];
-const COORDS = 'N 27.70° · E 85.31°';
+const COORDS = 'Kathmandu, Nepal';
 
 function page({ file, title, desc, body, scripts = [], loader = false, three = false, corners = false, bodyClass = '' }) {
   const nav = NAV.map(([h, l]) => `<a href="${h}"${h === file ? ' aria-current="page"' : ''}>${l}</a>`).join('');
@@ -36,12 +35,14 @@ function page({ file, title, desc, body, scripts = [], loader = false, three = f
 <meta property="og:description" content="${desc}">
 <meta property="og:type" content="website">
 <meta property="og:image" content="assets/img/og.jpg">
-<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="preload" href="assets/fonts/aakriti-bold.woff" as="font" type="font/woff" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css?v=${V}">
 ${three ? `<script type="importmap">{"imports":{"three":"./assets/js/vendor/three/three.module.js","three/addons/":"./assets/js/vendor/three/addons/"}}</script>
 <link rel="modulepreload" href="assets/js/vendor/three/three.module.js">` : ''}
@@ -54,13 +55,27 @@ ${loader ? `<div class="loader" aria-hidden="true"><div class="loader-in">${lock
     <a class="brand" href="index.html" aria-label="Deity home">${icon('icon-nav')}${wordmark('wm-nav')}</a>
     <nav aria-label="Main">${nav}</nav>
     <div class="meta">
-      <span class="mono live coords">${COORDS} · Kathmandu</span>
+      <span class="mono live coords">${COORDS}</span>
       ${orderBtn('', 'sm')}
-      <button class="menu-btn" type="button" aria-expanded="false">Menu</button>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-label="Open menu"><span class="mb-t">Menu</span><span class="burger" aria-hidden="true"><i></i><i></i></span></button>
     </div>
   </div>
 </header>
-<div class="menu">${[['index.html', 'Home'], ...NAV].map(([h, l], i) => `<a class="m" href="${h}">${l}<small>${pad(i + 1)}</small></a>`).join('')}${orderBtn()}</div>
+<div class="menu" aria-hidden="true">
+  <div class="wrap menu-in">
+    <nav class="menu-list" aria-label="Menu"><a class="m" href="index.html"><span class="m-n">01</span><span class="m-t">Home<small>Start here</small></span><svg class="m-a" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="m" href="hd-plus.html"><span class="m-n">02</span><span class="m-t">Premium HD+<small>Clear tempered glass · 9H</small></span><svg class="m-a" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="m" href="privacy.html"><span class="m-n">03</span><span class="m-t">Premium Privacy<small>Anti-peeping glass · 9H</small></span><svg class="m-a" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="m" href="lens-shield.html"><span class="m-n">04</span><span class="m-t">Lens Shield<small>Camera lens protection</small></span><svg class="m-a" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="m" href="availability.html"><span class="m-n">05</span><span class="m-t">Availability<small>Find your phone model</small></span><svg class="m-a" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="m" href="locations.html"><span class="m-n">06</span><span class="m-t">Locations<small>Shops across Nepal</small></span><svg class="m-a" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></nav>
+    <div class="menu-side">
+      <span class="label">Order</span>
+      <p>Pick your product and phone model, then send it on WhatsApp. We reply fast.</p>
+      ${orderBtn()}
+      <ul class="menu-contact">
+        <li><span class="mono">WhatsApp</span><a href="${waLink('Namaste Deity!')}"${ext}>${CONTACT.whatsappDisplay}</a></li>
+        <li><span class="mono">Instagram</span><a href="https://instagram.com/${CONTACT.instagram}" target="_blank" rel="noopener">@${CONTACT.instagram}</a></li>
+        <li><span class="mono">Based in</span><span>Kathmandu, Nepal</span></li>
+      </ul>
+    </div>
+  </div>
+</div>
 ${corners ? '<div class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' : ''}
 ${body}
 <footer class="footer">
@@ -109,12 +124,13 @@ page({
 <main>
   <section class="hero" id="top">
     <div class="screen">
-      <div class="hero-top fade-up"><span class="mono live">${COORDS} · Kathmandu</span><span class="mono">HD+ · Privacy · Lens Shield</span></div>
+      <div class="hero-top fade-up"><span class="mono live">${COORDS}</span><span class="mono">HD+ · Privacy · Lens Shield</span></div>
       <div></div>
       <div class="hero-foot">
         <div class="hero-title">
-          <h1 class="np-h1" aria-label="Born in fire, built to last."><span class="ln"><span class="in">${np('आगोमा जन्मिएको,')}</span></span><span class="ln"><span class="in">${np('टिक्नकै लागि बनेको।')}</span></span></h1>
-          <p class="hero-en fade-up d3"><i></i>Born in fire, built to last.</p>
+          <span class="label hero-kicker">HD+ · Privacy · Lens Shield</span>
+          <h1 class="np-h1 en-h1"><span class="ln"><span class="in">Born in Fire,</span></span><span class="ln"><span class="in">Built to Last.</span></span></h1>
+          <p class="hero-lead fade-up d2">Premium tempered glass and lens shields for flagship phones.</p>
         </div>
         <div class="hero-side fade-up d3">
           <div class="btn-row">${orderBtn()}${btn('#flight', 'Explore', '', ' data-go="1.7"')}</div>
@@ -135,7 +151,7 @@ page({
         </div>
       </div>`).join('\n      ')}
       <div class="scene screen finale" data-a="4.62" data-b="99">
-        <div class="copy">${ctaLine()}<span class="mono">Deity cha, dar chaina.</span>
+        <div class="copy">${ctaLine()}
           <div class="btn-row">${orderBtn()}${btn('availability.html', 'Check your model')}</div></div>
       </div>
     </div>
@@ -158,7 +174,7 @@ page({
       <div class="head reveal"><span class="label">Explore</span><h2 class="h2">The range.</h2>${orderBtn()}</div>
       <div class="rows">
         ${order.map((s, i) => `<a class="row reveal" href="${P[s].page}"><span class="n">${pad(i + 1)}</span><h3>${P[s].name}</h3><p>${short[s]}. Unboxing and installation on the page.</p><span class="arr">${ne}</span></a>`).join('')}
-        <a class="row reveal" href="availability.html"><span class="n">04</span><h3>Availability</h3><p>Search ${MODELS.length}+ models across iPhone, Samsung, Xiaomi, Vivo, OPPO and more.</p><span class="arr">${ne}</span></a>
+        <a class="row reveal" href="availability.html"><span class="n">04</span><h3>Availability</h3><p>Made for flagships and foldables only: iPhone Pro and Duo, Galaxy S Ultra, Z Fold and Flip, Pixel Pro and more.</p><span class="arr">${ne}</span></a>
         <a class="row reveal" href="locations.html"><span class="n">05</span><h3>Locations</h3><p>Deity stockists across Nepal, and the wholesale counter in Mahaboudha.</p><span class="arr">${ne}</span></a>
         <a class="row reveal" href="${waLink('Namaste Deity! I run a mobile shop and want wholesale rates.')}"${ext}><span class="n">06</span><h3>Wholesale</h3><p>Mobile shops: rates and stock on WhatsApp, ${CONTACT.whatsappDisplay}.</p><span class="arr">${ne}</span></a>
       </div>
@@ -218,7 +234,7 @@ order.forEach((slug, idx) => {
     <div class="p-copy">
       <div>
         <span class="label fade-up">${p.name}</span>
-        <h1 class="np-h1 p-np" aria-label="${p.name}"><span class="ln"><span class="in">${np(p.np[0])}</span></span><span class="ln"><span class="in">${np(p.np[1])}</span></span></h1>
+        <h1 class="np-h1 en-h1 p-np"><span class="ln"><span class="in">${p.hero[0]}</span></span><span class="ln"><span class="in">${p.hero[1]}</span></span></h1>
         ${chipRow(slug).replace('chips', 'chips fade-up d3')}
       </div>
       <div class="p-side fade-up d3">
@@ -276,7 +292,7 @@ order.forEach((slug, idx) => {
 
   <section class="section cta">
     <div class="wrap reveal">
-      ${ctaLine()}<span class="mono">Deity cha, dar chaina.</span>
+      ${ctaLine()}
       <div class="btn-row">${orderBtn(slug)}${btn('locations.html', 'Find a shop')}</div>
     </div>
   </section>
@@ -288,7 +304,7 @@ order.forEach((slug, idx) => {
 /* ─────────────────────────────── AVAILABILITY ─────────────────────────────── */
 const pageHead = (label, npLines, en, lead) => `<section class="page-head"><div class="wrap">
     <span class="label fade-up">${label}</span>
-    <h1 class="np-h1 page-np" aria-label="${en}">${npLines.map(l => `<span class="ln"><span class="in">${np(l)}</span></span>`).join('')}</h1>
+    <h1 class="h1 fade-up d1">${npLines}</h1>
     <p class="lead fade-up d2">${lead}</p>
   </div></section>`;
 
@@ -297,19 +313,25 @@ page({
   title: 'Availability by phone model · Deity', desc: 'Check which phone models Deity Premium HD+, Privacy glass and Lens Shield are available for.',
   body: `
 <main>
-  ${pageHead('Availability', ['तपाईंको फोन', 'कुन हो?'], 'Which phone do you have?', 'Pick a product and search your model. Tap a model to order it on WhatsApp.')}
+  ${pageHead('Availability', 'Is your phone<br><em>covered?</em>', '', 'Deity is made for flagship and foldable phones of top brands only: iPhone Pro and Duo, Galaxy S Ultra, Galaxy Z Fold and Flip, Pixel Pro and more. Pick a product, find your model and tap it to order on WhatsApp.')}
+  <section class="showcase" aria-label="Flagship phones Deity fits">
+    <div class="wrap">
+      <div class="phones"><button type="button" class="ph" data-q="iPhone 17 Pro"><span class="ph-img"><img src="assets/img/phones/iphone-17-pro-max.webp" alt="iPhone 17 Pro Max" width="476" height="1000" loading="lazy" decoding="async"></span><span class="mono">Apple</span><b>iPhone 17 Pro Max</b></button><button type="button" class="ph" data-q="Galaxy S"><span class="ph-img"><img src="assets/img/phones/galaxy-s-ultra.webp" alt="Galaxy S Ultra" width="476" height="1000" loading="lazy" decoding="async"></span><span class="mono">Samsung</span><b>Galaxy S Ultra</b></button><button type="button" class="ph" data-q="Z Fold"><span class="ph-img"><img src="assets/img/phones/galaxy-z-fold7.webp" alt="Galaxy Z Fold7" width="476" height="1000" loading="lazy" decoding="async"></span><span class="mono">Samsung</span><b>Galaxy Z Fold7</b></button><button type="button" class="ph" data-q="Pixel 10 Pro"><span class="ph-img"><img src="assets/img/phones/pixel-10-pro.webp" alt="Pixel 10 Pro" width="476" height="1000" loading="lazy" decoding="async"></span><span class="mono">Google</span><b>Pixel 10 Pro</b></button></div>
+      <p class="credit mono">Photos via Wikimedia Commons: Ahmad Ali Karim (CC0), PantheraLeo1359531 (CC BY 4.0), Megapro17 (CC0), Mliu92 (CC BY-SA 4.0). Backgrounds removed.</p>
+    </div>
+  </section>
   <section class="section tight" style="padding-top:0">
     <div class="wrap">
       <div class="toolbar">
         <div class="tabs" role="tablist">${order.map(s => `<button type="button" data-p="${s}">${P[s].name}</button>`).join('')}</div>
-        <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search iPhone 16 Pro, Galaxy S25…" autocomplete="off" aria-label="Search phone model"></label>
+        <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search iPhone Duo, Galaxy Z Fold8…" autocomplete="off" aria-label="Search phone model"></label>
         <div class="legend mono"><span><i class="dot in"></i>In stock</span><span><i class="dot low"></i>Few left</span><span><i class="dot soon"></i>Soon</span></div>
       </div>
       <div id="avail-grid" class="avail-grid" aria-live="polite"></div>
       <p class="note muted">Model not listed? <a href="${waLink('Namaste Deity! Is my phone model available? My phone is: ')}"${ext}>Ask us on WhatsApp</a>. New models are added as they launch.</p>
     </div>
   </section>
-  <section class="section cta"><div class="wrap reveal">${ctaLine()}<span class="mono">Deity cha, dar chaina.</span><div class="btn-row">${orderBtn()}${btn('locations.html', 'Find a shop')}</div></div></section>
+  <section class="section cta"><div class="wrap reveal">${ctaLine()}<div class="btn-row">${orderBtn()}${btn('locations.html', 'Find a shop')}</div></div></section>
 </main>`,
 });
 
@@ -319,7 +341,7 @@ page({
   title: 'Where to buy Deity · Locations across Nepal', desc: 'Find Deity tempered glass and Lens Shield at mobile shops across Nepal, or buy wholesale from Mahaboudha, Kathmandu.',
   body: `
 <main>
-  ${pageHead('Locations', ['नजिकैको पसलमा', 'सोध्नुहोला।'], 'Ask at your nearest shop.', 'Pick a city on the map to see Deity stockists.')}
+  ${pageHead('Locations', 'Find Deity<br><em>near you.</em>', '', 'Pick a city on the map to see Deity stockists.')}
   <section class="section tight" style="padding-top:0">
     <div class="wrap loc-layout">
       <div class="map-wrap reveal"><div class="mono"><span>Nepal · Stockists</span><span>${COORDS}</span></div><svg id="map" role="img" aria-label="Map of Deity locations in Nepal"></svg></div>
@@ -343,5 +365,5 @@ page({
 /* ─────────────────────────────── 404 ─────────────────────────────── */
 page({
   file: '404.html', title: 'Page not found · Deity', desc: 'This page does not exist.',
-  body: `<main><section class="section cta" style="min-height:100vh;display:grid;place-items:center"><div class="wrap">${lockup('cta-lockup')}<span class="mono">Error 404</span><h1 class="np-h1 page-np" aria-label="Lost?"><span class="ln"><span class="in">${np('हराउनुभयो?')}</span></span></h1><div class="btn-row">${btn('index.html', 'Back home')}</div></div></section></main>`,
+  body: `<main><section class="section cta" style="min-height:100vh;display:grid;place-items:center"><div class="wrap">${lockup('cta-lockup')}<span class="mono">Error 404</span><h1 class="h1">Page<br><em>not found.</em></h1><div class="btn-row">${btn('index.html', 'Back home')}</div></div></section></main>`,
 });

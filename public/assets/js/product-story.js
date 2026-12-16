@@ -29,7 +29,7 @@ async function init() {
   }
   if (!hasWebGL()) { addEventListener('scroll', () => overlays(measure()), { passive: true }); overlays(0); return; }
 
-  const S = createStage(stageEl, { bloom: .6, embers: isMobile ? 30 : 60, glowK: .75 });
+  const S = createStage(stageEl, { bloom: .5, embers: isMobile ? false : 24, glowK: .75 });
   const { scene, camera } = S;
   const rig = new THREE.Group(); scene.add(rig);
   const inner = new THREE.Group(); rig.add(inner);
@@ -119,7 +119,7 @@ async function init() {
         const k = clamp(1 - Math.abs(sv - (4.93 + i * .3)) / .14);
         flashes[i].material.opacity = k * .9; flashes[i].scale.setScalar(1 + (1 - k) * .4);
       });
-      S.bloomPass.strength = .6 + Math.max(...flashes.map(f => f.material.opacity)) * .5;
+      S.bloomPass.strength = .5 + Math.max(...flashes.map(f => f.material.opacity)) * .2;
     };
   } else {
     /* ─────────────── HD+ / Privacy tin ─────────────── */
@@ -237,7 +237,7 @@ async function init() {
   new IntersectionObserver(([e]) => document.body.classList.toggle('in-story', e.isIntersecting), { threshold: .02 }).observe(root);
   (function loop() {
     requestAnimationFrame(loop);
-    s = measure(); sm += (s - sm) * (Math.abs(s - sm) > 2 ? 1 : .12);
+    s = measure(); sm += (s - sm) * (Math.abs(s - sm) > 2 ? 1 : .2);
     if (!visible || document.hidden) return;
     S.render(frame);
   })();

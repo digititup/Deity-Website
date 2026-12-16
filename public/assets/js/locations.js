@@ -56,4 +56,4 @@ function select(city, scroll) {
 }
 list.addEventListener('click', e => { const b = e.target.closest('.city > button'); if (b) { const c = b.parentElement; select(c.classList.contains('active') ? null : c.dataset.city); } });
 select('Kathmandu');
-import('./site.js').then(m => m.observeReveals(list));
+import('./site.js' + new URL(import.meta.url).search).then(m => m.observeReveals(list));

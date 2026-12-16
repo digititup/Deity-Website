@@ -53,10 +53,11 @@ function fxMaterial(aspect) {
   });
 }
 
-export function phone({ w = 75.5, h = 153, d = 8.2, r = 11 } = {}) {
+// camera: 'island' (default, iPhone-style) · 'ultra' (separate lenses) · 'visor' (full-width bar) · 'pill' (vertical bar)
+export function phone({ w = 75.5, h = 153, d = 8.2, r = 11, camera = 'island', frameColor = 0x3a3b3f, backColor = 0x0b0c0d } = {}) {
   const G = new THREE.Group(); G.name = 'phone';
   const b = 1.1;
-  const frameMat = new THREE.MeshStandardMaterial({ color: 0x3a3b3f, metalness: .92, roughness: .28 });
+  const frameMat = new THREE.MeshStandardMaterial({ color: frameColor, metalness: .92, roughness: .28 });
   const body = slab(roundRect(w - 2 * b, h - 2 * b, r - b), d - 2 * b, frameMat, b); body.position.z = -d / 2 + b; G.add(body);
 
   // front: black glass with the display
@@ -68,24 +69,39 @@ export function phone({ w = 75.5, h = 153, d = 8.2, r = 11 } = {}) {
   const fx = new THREE.Mesh(flat(roundRect(sw, sh, r - 3), sw, sh), fxMaterial(sw / sh)); fx.position.z = d / 2 + 1.4; fx.renderOrder = 5; G.add(fx);
 
   // back: frosted glass + camera island with three lenses
-  const backMat = new THREE.MeshStandardMaterial({ color: 0x0b0c0d, roughness: .62, metalness: 0, envMapIntensity: .3 }); // frosted black glass
+  const backMat = new THREE.MeshStandardMaterial({ color: backColor, roughness: .62, metalness: 0, envMapIntensity: .3 }); // frosted glass
   const back = new THREE.Mesh(flat(roundRect(w - .9, h - .9, r - .45), w, h), backMat); back.rotation.y = Math.PI; back.position.z = -d / 2 - .12; G.add(back);
-  const BW = 41, bx = -w / 2 + 4.5 + BW / 2, by = h / 2 - 4.5 - BW / 2, bd = 1.8;
-  const bump = slab(roundRect(BW - 1.2, BW - 1.2, 9), bd - .6, new THREE.MeshPhysicalMaterial({ color: 0x232428, roughness: .12, metalness: .2, clearcoat: 1 }), .6);
-  bump.rotation.y = Math.PI; bump.position.set(bx, by, -d / 2); G.add(bump);
   const housing = new THREE.MeshStandardMaterial({ color: 0x55575c, metalness: 1, roughness: .25 });
   const lensGlass = new THREE.MeshPhysicalMaterial({ color: 0x04060a, roughness: .02, metalness: .3, clearcoat: 1, iridescence: .6, iridescenceIOR: 1.6 });
-  const LENS = [[-9.6, 9.9], [-9.6, -9.9], [9.6, 0]];
-  const zTop = -d / 2 - bd; // outer face of the island
+  const irisMat = new THREE.MeshStandardMaterial({ color: 0x1a2238, metalness: .6, roughness: .2 });
+  const flashMat = new THREE.MeshStandardMaterial({ color: 0xf2e6c4, roughness: .3, emissive: 0x332a10 });
+  const plate = (pw, ph, pr, x, y, bd, col = 0x232428) => {
+    const m = slab(roundRect(pw - 1.2, ph - 1.2, pr), bd - .6, new THREE.MeshPhysicalMaterial({ color: col, roughness: .12, metalness: .2, clearcoat: 1 }), .6);
+    m.rotation.y = Math.PI; m.position.set(x, y, -d / 2); G.add(m); return -d / 2 - bd;
+  };
   const lensPos = [];
-  for (const [lx, ly] of LENS) {
-    const hou = new THREE.Mesh(new THREE.CylinderGeometry(8.1, 8.3, 1.6, 64), housing); hou.rotation.x = Math.PI / 2; hou.position.set(bx + lx, by + ly, zTop - .8); G.add(hou);
-    const gl = new THREE.Mesh(new THREE.CircleGeometry(6.3, 64), lensGlass); gl.rotation.y = Math.PI; gl.position.set(bx + lx, by + ly, zTop - 1.62); G.add(gl);
-    const iris = new THREE.Mesh(new THREE.RingGeometry(2.2, 3.4, 48), new THREE.MeshStandardMaterial({ color: 0x1a2238, metalness: .6, roughness: .2 })); iris.rotation.y = Math.PI; iris.position.set(bx + lx, by + ly, zTop - 1.64); G.add(iris);
-    lensPos.push(new THREE.Vector3(bx + lx, by + ly, zTop - 1.6));
+  const lens = (x, y, z, R = 8.2) => {
+    const hou = new THREE.Mesh(new THREE.CylinderGeometry(R - .1, R + .1, 1.6, 64), housing); hou.rotation.x = Math.PI / 2; hou.position.set(x, y, z - .8); G.add(hou);
+    const gl = new THREE.Mesh(new THREE.CircleGeometry(R * .77, 64), lensGlass); gl.rotation.y = Math.PI; gl.position.set(x, y, z - 1.62); G.add(gl);
+    const iris = new THREE.Mesh(new THREE.RingGeometry(R * .27, R * .41, 48), irisMat); iris.rotation.y = Math.PI; iris.position.set(x, y, z - 1.64); G.add(iris);
+    lensPos.push(new THREE.Vector3(x, y, z - 1.6));
+  };
+  const flash = (x, y, z, R = 2.6) => { const f = new THREE.Mesh(new THREE.CircleGeometry(R, 32), flashMat); f.rotation.y = Math.PI; f.position.set(x, y, z - .02); G.add(f); };
+  if (camera === 'ultra') {           // separate lenses straight on the back glass, plus two small sensors
+    const lx = -w / 2 + 15, z = -d / 2 - .1;
+    for (const y of [h / 2 - 17, h / 2 - 35, h / 2 - 53]) lens(lx, y, z, 8.4);
+    lens(lx + 17, h / 2 - 17, z, 5.4); lens(lx + 17, h / 2 - 33, z, 5.4); flash(lx + 17, h / 2 - 47, z, 2.3);
+  } else if (camera === 'visor') {    // camera bar across the full width
+    const vy = h / 2 - 24, z = plate(w - 2, 24, 11, 0, vy, 3.2, 0x1b1c1f);
+    lens(-w / 2 + 16, vy, z, 7); lens(-w / 2 + 33, vy, z, 7); lens(-w / 2 + 50, vy, z, 5.6); flash(w / 2 - 12, vy, z, 2.2);
+  } else if (camera === 'pill') {     // vertical bar (foldables)
+    const px = -w / 2 + 15, py = h / 2 - 36, z = plate(22, 58, 11, px, py, 2.2);
+    lens(px, py + 17, z, 7.6); lens(px, py, z, 7.6); lens(px, py - 17, z, 7.6); flash(px + 17, py + 20, -d / 2 - .1, 2.2);
+  } else {                            // square island, three lenses
+    const BW = 41, bx = -w / 2 + 4.5 + BW / 2, by = h / 2 - 4.5 - BW / 2, z = plate(BW, BW, 9, bx, by, 1.8);
+    for (const [lx, ly] of [[-9.6, 9.9], [-9.6, -9.9], [9.6, 0]]) lens(bx + lx, by + ly, z);
+    flash(bx + 9.6, by + 13.6, z);
   }
-  const flash = new THREE.Mesh(new THREE.CircleGeometry(2.6, 32), new THREE.MeshStandardMaterial({ color: 0xf2e6c4, roughness: .3, emissive: 0x332a10 }));
-  flash.rotation.y = Math.PI; flash.position.set(bx + 9.6, by + 13.6, zTop - .02); G.add(flash);
 
   // side buttons
   const btn = (x, y, len) => { const m = slab(roundRect(1.2, len, .55), 2.6, frameMat); m.position.set(x, y, -1.3); G.add(m); };
